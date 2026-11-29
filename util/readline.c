@@ -31,6 +31,11 @@
 #define IS_ESC  1
 #define IS_CSI  2
 #define IS_SS3  3
+#define IS_CTL  4
+
+#define ESC_SHIFT 1
+#define ESC_CTRL 2
+#define ESC_ALT 3
 
 void readline_show_prompt(ReadLineState *rs)
 {
@@ -491,6 +496,9 @@ void readline_handle_byte(ReadLineState *rs, int ch)
         case '0' ... '9':
             rs->esc_param = rs->esc_param * 10 + (ch - '0');
             goto the_end;
+        case ';':
+            rs->esc_state = IS_CTL;
+            goto the_end;
         case '~':
             switch (rs->esc_param) {
             case 1:
@@ -525,6 +533,29 @@ void readline_handle_byte(ReadLineState *rs, int ch)
             break;
         }
         rs->esc_state = IS_NORM;
+        break;
+    case IS_CTL:
+        switch (ch)
+        {
+        case '2':
+            rs->esc_param = ESC_SHIFT;
+            break;
+        case '4':
+            rs->esc_param = ESC_SHIFT | ESC_ALT;
+            break;
+        case '5':
+            rs->esc_param = ESC_CTRL;
+            break;
+        case '3':
+            rs->esc_param = ESC_ALT;
+            break;
+        case '7':
+            rs->esc_param = ESC_CTRL | ESC_ALT;
+            break;
+        default:
+            break;
+        }
+        rs->esc_state = IS_CSI;
         break;
     default:
         break;

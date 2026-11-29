@@ -26,6 +26,7 @@ FIXED BUGS
 | - GTK mouse capture under wayland not restraining the mouse properly
 |   This does add wayland-client, wayland-protocols and wayland-scanner as dependencies when compiling in
 |   a wayland environment.
+| - The runtime QEMU commandline registering shift/ctrl/alt+arrow keys as text when the GTK backend is used
 
 DEVICE BIOS/ROM dumps
 =============

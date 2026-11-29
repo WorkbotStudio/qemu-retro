@@ -14,6 +14,7 @@ PRINTER EMULATION
 GPU EMULATION
 =============
 
+| Vermont Microsystems Image Manager 1024
 | 3DFX voodoo series
 | nVIDIA riva 128 series
 | nVIDIA riva TNT series
@@ -36,6 +37,8 @@ BUG FIXES
 IMPROVEMENTS
 =============
 
+| Copy/paste/cut support for the runtime QEMU commandline
+| A new commandline program for easily creating floppy/cd images from folders
 | Menu bar for sdl backend
 | Automatic terminal opening/hooking for interfacing with the runtime QEMU commandline
 | Gui for launching/managing virtual machines
