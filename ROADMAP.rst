@@ -37,10 +37,9 @@ BUG FIXES
 IMPROVEMENTS
 =============
 
-| Copy/paste/cut support for the runtime QEMU commandline
 | A new commandline program for easily creating floppy/cd images from folders
 | Menu bar for sdl backend
-| Automatic terminal opening/hooking for interfacing with the runtime QEMU commandline
+| Automatic terminal opening/hooking for interfacing with the runtime QEMU commandline when it's otherwise not available
 | Gui for launching/managing virtual machines
 | Menu option for swapping disks
 | Automatic VFIO loading for host device passthrough

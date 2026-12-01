@@ -901,6 +901,47 @@ void vt100_keysym(QemuVT100 *vt, int keysym)
     case QEMU_KEY_CTRL_PAGEDOWN:
         vt100_scroll(vt, 10);
         break;
+    case QEMU_KEY_CTRL_LEFT:
+        q = buf;
+        *q++ = '\033';
+        *q++ = '[';
+        *q++ = ';';
+        *q++ = '5';
+        *q++ = 'D';
+        goto buffer_write;
+    case QEMU_KEY_CTRL_RIGHT:
+        q = buf;
+        *q++ = '\033';
+        *q++ = '[';
+        *q++ = ';';
+        *q++ = '5';
+        *q++ = 'C';
+        goto buffer_write;
+    case QEMU_KEY_CTRL_HOME:
+        q = buf;
+        *q++ = '\033';
+        *q++ = '[';
+        *q++ = ';';
+        *q++ = '5';
+        *q++ = 'H';
+        goto buffer_write;
+    case QEMU_KEY_CTRL_END:
+        q = buf;
+        *q++ = '\033';
+        *q++ = '[';
+        *q++ = ';';
+        *q++ = '5';
+        *q++ = 'F';
+        goto buffer_write;
+    case QEMU_KEY_CTRL_DELETE:
+        q = buf;
+        *q++ = '\033';
+        *q++ = '[';
+        *q++ = '3';
+        *q++ = ';';
+        *q++ = '5';
+        *q++ = '~';
+        goto buffer_write;
     default:
         /* convert the QEMU keysym to VT100 key string */
         q = buf;
@@ -923,6 +964,7 @@ void vt100_keysym(QemuVT100 *vt, int keysym)
         } else {
             *q++ = keysym;
         }
+    buffer_write:
         if (vt->echo) {
             vt100_input(vt, buf, q - buf);
         }

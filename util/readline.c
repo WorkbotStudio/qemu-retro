@@ -35,7 +35,9 @@
 
 #define ESC_SHIFT 1
 #define ESC_CTRL 2
-#define ESC_ALT 3
+#define ESC_ALT 4
+
+#define MIME_TEXT_PLAIN_UTF8 "text/plain;charset=utf-8"
 
 void readline_show_prompt(ReadLineState *rs)
 {
@@ -101,35 +103,141 @@ static void readline_insert_char(ReadLineState *rs, int ch)
     }
 }
 
+static void readline_backward_char_s(ReadLineState *rs)
+{
+    rs->cmd_buf_index--;
+}
+
 static void readline_backward_char(ReadLineState *rs)
 {
     if (rs->cmd_buf_index > 0) {
-        rs->cmd_buf_index--;
+        switch (rs->esc_ctrl)
+        {
+        case ESC_CTRL:
+            int start = rs->cmd_buf_index - 1;
+            
+            while(start > 0)
+            {
+                if(!qemu_isspace(rs->cmd_buf[start]))
+                {
+                    break;
+                }
+                start--;
+            }
+
+            while(start > 0)
+            {
+                if(qemu_isspace(rs->cmd_buf[start - 1]))
+                {
+                    break;
+                }
+                start--;
+            }
+
+            rs->cmd_buf_index = start;
+            break;
+        default:
+            readline_backward_char_s(rs);
+            break;
+        }
     }
 }
 
 static void readline_forward_char(ReadLineState *rs)
 {
     if (rs->cmd_buf_index < rs->cmd_buf_size) {
-        rs->cmd_buf_index++;
+        switch (rs->esc_ctrl)
+        {
+        case ESC_CTRL:
+            int start = rs->cmd_buf_index + 1;
+            while(start < rs->cmd_buf_size)
+            {
+                if(qemu_isspace(rs->cmd_buf[start]))
+                {
+                    break;
+                }
+                start++;
+            }
+
+            while(start < rs->cmd_buf_size)
+            {
+                if(!qemu_isspace(rs->cmd_buf[start]))
+                {
+                    break;
+                }
+                start++;
+            }
+            
+            rs->cmd_buf_index = start;
+            break;
+        
+        default:
+            rs->cmd_buf_index++;
+            break;
+        }
     }
+}
+
+static void readline_delete_char_s(ReadLineState *rs)
+{
+    memmove(rs->cmd_buf + rs->cmd_buf_index,
+            rs->cmd_buf + rs->cmd_buf_index + 1,
+            rs->cmd_buf_size - rs->cmd_buf_index - 1);
+    rs->cmd_buf_size--;
 }
 
 static void readline_delete_char(ReadLineState *rs)
 {
     if (rs->cmd_buf_index < rs->cmd_buf_size) {
-        memmove(rs->cmd_buf + rs->cmd_buf_index,
-                rs->cmd_buf + rs->cmd_buf_index + 1,
-                rs->cmd_buf_size - rs->cmd_buf_index - 1);
-        rs->cmd_buf_size--;
+        switch (rs->esc_ctrl)
+        {
+        case ESC_CTRL:
+            int start = rs->cmd_buf_index;
+
+            while(start < rs->cmd_buf_size)
+            {
+                if(qemu_isspace(rs->cmd_buf[start]))
+                {
+                    break;
+                }
+                readline_delete_char_s(rs);
+            }
+
+            while(start < rs->cmd_buf_size)
+            {
+                if(!qemu_isspace(rs->cmd_buf[start]))
+                {
+                    break;
+                }
+                readline_delete_char_s(rs);
+            }
+            break;
+        
+        default:
+            readline_delete_char_s(rs);
+            break;
+        }
     }
 }
 
 static void readline_backspace(ReadLineState *rs)
 {
     if (rs->cmd_buf_index > 0) {
-        readline_backward_char(rs);
-        readline_delete_char(rs);
+        switch (rs->esc_ctrl)
+        {
+        case ESC_CTRL:
+            int start = rs->cmd_buf_index;
+            readline_backward_char(rs);
+            for(int i = 0; i < start - rs->cmd_buf_index; i++)
+            {
+                readline_delete_char_s(rs);
+            }
+            break;
+        default:
+            readline_backward_char_s(rs);
+            readline_delete_char_s(rs);
+            break;
+        }
     }
 }
 
@@ -174,12 +282,61 @@ static void readline_backword(ReadLineState *rs)
 
 static void readline_bol(ReadLineState *rs)
 {
-    rs->cmd_buf_index = 0;
+    switch (rs->esc_ctrl)
+    {
+    case ESC_CTRL:
+        rs->cmd_buf_index = 0;
+        break;
+    default:
+        int start = 0;
+        while(start < rs->cmd_buf_size)
+        {
+            if (!qemu_isspace(rs->cmd_buf[start])) {
+                break;
+            }
+            start++;
+        }
+        if(rs->cmd_buf_index != start && !qemu_isspace(rs->cmd_buf[start]))
+        {
+            rs->cmd_buf_index = start;
+        }
+        else
+        {
+            rs->cmd_buf_index = 0;
+        }
+        break;
+    }
 }
 
 static void readline_eol(ReadLineState *rs)
 {
-    rs->cmd_buf_index = rs->cmd_buf_size;
+    switch (rs->esc_ctrl)
+    {
+    case ESC_CTRL:
+        rs->cmd_buf_index = rs->cmd_buf_size;
+        break;
+    default:
+        if(rs->cmd_buf_index != rs->cmd_buf_size)
+        {
+            rs->cmd_buf_index = rs->cmd_buf_size;
+        }
+        else
+        {
+            rs->cmd_buf_index = rs->cmd_buf_size;
+
+            int start = rs->cmd_buf_index;
+            while(start > 0)
+            {
+                if(!qemu_isspace(rs->cmd_buf[start - 1]))
+                {
+                    break;
+                }
+                start--;
+            }
+            rs->cmd_buf_index = start;
+        }
+        break;
+    }
 }
 
 static void readline_up_char(ReadLineState *rs)
@@ -281,8 +438,8 @@ static void readline_hist_add(ReadLineState *rs, const char *cmdline)
 static void readline_kill_line(ReadLineState *rs)
 {
     while (rs->cmd_buf_index > 0) {
-        readline_backward_char(rs);
-        readline_delete_char(rs);
+        readline_backward_char_s(rs);
+        readline_delete_char_s(rs);
     }
 }
 
@@ -399,6 +556,21 @@ static void readline_clear_screen(ReadLineState *rs)
     readline_show_prompt(rs);
 }
 
+static void readline_cut_text(ReadLineState* rs)
+{
+    printf("This function is not implemented yet!\n");
+}
+
+static void readline_copy_text(ReadLineState* rs)
+{
+    printf("This function is not implemented yet!\n");
+}
+
+static void readline_paste_text(ReadLineState* rs)
+{
+    printf("This function is not implemented yet!\n");
+}
+
 /* return true if command handled */
 void readline_handle_byte(ReadLineState *rs, int ch)
 {
@@ -407,6 +579,10 @@ void readline_handle_byte(ReadLineState *rs, int ch)
         switch (ch) {
         case 1:
             readline_bol(rs);
+            break;
+        case 3:
+            /* ^C Copy to clipboard */
+            readline_copy_text(rs);
             break;
         case 4:
             readline_delete_char(rs);
@@ -445,14 +621,25 @@ void readline_handle_byte(ReadLineState *rs, int ch)
             /* ^U Kill backward from point to the beginning of the line. */
             readline_kill_line(rs);
             break;
+        case 22:
+            /* ^V Paste from clipboard */
+            readline_paste_text(rs);
+            break;
         case 23:
             /* ^W */
             readline_backword(rs);
             break;
+        case 24:
+            /* ^X Cut to clipboard */
+            readline_cut_text(rs);
+            break;
         case 27:
             rs->esc_state = IS_ESC;
             break;
-        case 127: /* fallthrough */
+        case 127:
+            rs->esc_ctrl = ESC_CTRL;
+            readline_backspace(rs);
+            break;
         case 8:
             readline_backspace(rs);
             break;
@@ -479,8 +666,7 @@ void readline_handle_byte(ReadLineState *rs, int ch)
         break;
     case IS_CSI:
         switch (ch) {
-        case 'A': /* fallthrough */
-        case 'F':
+        case 'A':
             readline_up_char(rs);
             break;
         case 'B': /* fallthrough */
@@ -492,6 +678,12 @@ void readline_handle_byte(ReadLineState *rs, int ch)
             break;
         case 'C':
             readline_forward_char(rs);
+            break;
+        case 'F':
+            readline_eol(rs);
+            break;
+        case 'H':
+            readline_bol(rs);
             break;
         case '0' ... '9':
             rs->esc_param = rs->esc_param * 10 + (ch - '0');
@@ -517,6 +709,7 @@ void readline_handle_byte(ReadLineState *rs, int ch)
         default:
             break;
         }
+        rs->esc_ctrl = 0;
         rs->esc_state = IS_NORM;
         /* fallthrough */
     the_end:
@@ -538,19 +731,19 @@ void readline_handle_byte(ReadLineState *rs, int ch)
         switch (ch)
         {
         case '2':
-            rs->esc_param = ESC_SHIFT;
+            rs->esc_ctrl = ESC_SHIFT;
             break;
         case '4':
-            rs->esc_param = ESC_SHIFT | ESC_ALT;
+            rs->esc_ctrl = ESC_SHIFT | ESC_ALT;
             break;
         case '5':
-            rs->esc_param = ESC_CTRL;
+            rs->esc_ctrl = ESC_CTRL;
             break;
         case '3':
-            rs->esc_param = ESC_ALT;
+            rs->esc_ctrl = ESC_ALT;
             break;
         case '7':
-            rs->esc_param = ESC_CTRL | ESC_ALT;
+            rs->esc_ctrl = ESC_CTRL | ESC_ALT;
             break;
         default:
             break;

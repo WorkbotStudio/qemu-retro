@@ -24,6 +24,7 @@ typedef struct ReadLineState {
 
     int esc_state;
     int esc_param;
+    int esc_ctrl;
 
     char *history[READLINE_MAX_CMDS];
     int hist_entry;

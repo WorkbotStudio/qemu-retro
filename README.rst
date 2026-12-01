@@ -20,6 +20,12 @@ FEATURES
 |   4. File size (Currently the resulting .bmp images is uncompressed, resulting in every image being ~13.1 MB)
 |   5. Bugs (The device hasn't been extensively tested yet, so please don't expect 100% accurate results)
 
+IMPROVEMENTS
+=============
+
+| - Modifier key support for the runtime QEMU commandline
+|   NOTE: This is still in development, and currently only Ctrl is supported (though no copy/cut/paste yet)
+
 FIXED BUGS
 =============
 
@@ -27,6 +33,8 @@ FIXED BUGS
 |   This does add wayland-client, wayland-protocols and wayland-scanner as dependencies when compiling in
 |   a wayland environment.
 | - The runtime QEMU commandline registering shift/ctrl/alt+arrow keys as text when the GTK backend is used
+| - The runtime QEMU commandline not registering modifier keys correctly when the SDL backend is used
+|   NOTE: This is still in development, and currently only Ctrl works properly
 
 DEVICE BIOS/ROM dumps
 =============

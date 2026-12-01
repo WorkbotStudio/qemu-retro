@@ -60,7 +60,7 @@ bool qemu_mouse_set(int index, Error **errp);
    constants) */
 #define QEMU_KEY_ESC1(c) ((c) | 0xe100)
 #define QEMU_KEY_TAB        0x0009
-#define QEMU_KEY_BACKSPACE  0x007f
+#define QEMU_KEY_BACKSPACE  0x0008
 #define QEMU_KEY_UP         QEMU_KEY_ESC1('A')
 #define QEMU_KEY_DOWN       QEMU_KEY_ESC1('B')
 #define QEMU_KEY_RIGHT      QEMU_KEY_ESC1('C')
@@ -79,6 +79,12 @@ bool qemu_mouse_set(int index, Error **errp);
 #define QEMU_KEY_CTRL_END        0xe405
 #define QEMU_KEY_CTRL_PAGEUP     0xe406
 #define QEMU_KEY_CTRL_PAGEDOWN   0xe407
+#define QEMU_KEY_CTRL_DELETE     0xe47e
+#define QEMU_KEY_CTRL_BACKSPACE  0x007f
+
+#define QEMU_KEY_CUT    0x0018
+#define QEMU_KEY_COPY   0x0003
+#define QEMU_KEY_PASTE  0x0016
 
 void qemu_text_console_put_keysym(QemuTextConsole *s, int keysym);
 bool qemu_text_console_put_linux(QemuTextConsole *s, unsigned int lnx,

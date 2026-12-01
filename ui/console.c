@@ -340,6 +340,11 @@ static const int ctrl_linux_to_keysym[] = {
     [KEY_END]    = QEMU_KEY_CTRL_END,
     [KEY_PAGEUP]   = QEMU_KEY_CTRL_PAGEUP,
     [KEY_PAGEDOWN]   = QEMU_KEY_CTRL_PAGEDOWN,
+    [KEY_BACKSPACE] = QEMU_KEY_CTRL_BACKSPACE,
+    [KEY_DELETE] = QEMU_KEY_CTRL_DELETE,
+    [KEY_X] = QEMU_KEY_CUT,
+    [KEY_C] = QEMU_KEY_COPY,
+    [KEY_V] = QEMU_KEY_PASTE,
 };
 
 bool qemu_text_console_put_linux(QemuTextConsole *s, unsigned int lnx,
