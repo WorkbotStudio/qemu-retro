@@ -22,6 +22,7 @@
 #endif
 
 #include "ui/kbd-state.h"
+#include "ui/clipboard.h"
 #ifdef CONFIG_OPENGL
 # include "ui/egl-helpers.h"
 #endif
@@ -103,5 +104,8 @@ void sdl2_gl_release_dmabuf(DisplayChangeListener *dcl,
                             QemuDmaBuf *dmabuf);
 bool sdl2_gl_has_dmabuf(DisplayChangeListener *dcl);
 void sdl2_gl_console_init(struct sdl2_console *scon);
+
+void sdl2_clipboard_init(void);
+void sdl2_clipboard_update(void);
 
 #endif /* SDL2_H */

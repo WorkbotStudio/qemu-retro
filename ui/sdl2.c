@@ -687,6 +687,9 @@ void sdl2_poll_events(struct sdl2_console *scon)
             idle = 0;
             handle_textinput(ev);
             break;
+        case SDL_CLIPBOARDUPDATE:
+            sdl2_clipboard_update();
+            break;
         case SDL_QUIT:
             if (scon->opts->has_window_close && !scon->opts->window_close) {
                 allow_close = false;
@@ -1012,6 +1015,11 @@ static void sdl2_display_init(DisplayState *ds, DisplayOptions *o)
 
     if (gui_fullscreen) {
         sdl_grab_start(&sdl2_console[0]);
+    }
+
+    if(o->u.sdl.has_clipboard &&
+       o->u.sdl.clipboard) {
+        sdl2_clipboard_init();
     }
 
     /* SDL's event polling (in dpy_refresh) must happen on the main thread. */

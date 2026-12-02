@@ -1419,13 +1419,16 @@
 # @DisplaySDL:
 #     SDL2 display options.
 #
+# @clipboard: Enable host-guest clipboard sharing.  Defaults to "off".
+#
 # @grab-mod: Modifier keys that should be pressed together with the
 #     "G" key to release the mouse grab.
 #
 # Since: 7.1
 ##
 { 'struct'  : 'DisplaySDL',
-  'data'    : { '*grab-mod'   : 'HotKeyMod' } }
+  'data'    : { '*clipboard'         : 'bool',
+                '*grab-mod'          : 'HotKeyMod' } }
 
 ##
 # @DisplayType:
