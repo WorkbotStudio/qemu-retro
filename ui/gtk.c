@@ -62,6 +62,7 @@
 #include "keymaps.h"
 #include "chardev/char.h"
 #include "qom/object.h"
+#include "qemu/readline.h"
 
 #define VC_WINDOW_X_MIN  320
 #define VC_WINDOW_Y_MIN  240
@@ -3036,6 +3037,8 @@ static void gtk_display_init(DisplayState *ds, DisplayOptions *opts)
         opts->u.gtk.clipboard) {
         gd_clipboard_init(s);
     }
+
+    readline_hook_clipboard(gtk_clipboard_read);
 
     /* GTK's event polling must happen on the main thread. */
     qemu_main = NULL;

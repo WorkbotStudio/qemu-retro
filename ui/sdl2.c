@@ -34,6 +34,7 @@
 #include "system/system.h"
 #include "qemu/log.h"
 #include "qemu-main.h"
+#include "qemu/readline.h"
 
 #ifdef CONFIG_X11
 #include <X11/Xlib.h>
@@ -1021,6 +1022,8 @@ static void sdl2_display_init(DisplayState *ds, DisplayOptions *o)
        o->u.sdl.clipboard) {
         sdl2_clipboard_init();
     }
+
+    readline_hook_clipboard(sdl2_clipboard_read);
 
     /* SDL's event polling (in dpy_refresh) must happen on the main thread. */
     qemu_main = NULL;

@@ -253,3 +253,11 @@ void gd_clipboard_cleanup(GtkDisplayState *gd)
         gd->gtkcb[QEMU_CLIPBOARD_SELECTION_SECONDARY], gd);
     gd->cbpeer.name = NULL;
 }
+
+char* gtk_clipboard_read(void)
+{
+    GtkClipboard* clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+    gchar *text = gtk_clipboard_wait_for_text(clipboard);
+
+    return text;
+}

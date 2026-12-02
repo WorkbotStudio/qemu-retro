@@ -27,6 +27,13 @@
 #include "qemu/ctype.h"
 #include "qemu/cutils.h"
 
+static char* (*clip_read)(void);
+
+void readline_hook_clipboard(char* (*read)(void))
+{
+    clip_read = read;
+}
+
 #define IS_NORM 0
 #define IS_ESC  1
 #define IS_CSI  2
@@ -568,7 +575,15 @@ static void readline_copy_text(ReadLineState* rs)
 
 static void readline_paste_text(ReadLineState* rs)
 {
-    printf("This function is not implemented yet!\n");
+    char* text = clip_read();
+    if(text != NULL)
+    {
+        for(int i = 0; i < strlen(text); i++)
+        {
+            readline_insert_char(rs, text[i]);
+        }
+        g_free(text);
+    }
 }
 
 /* return true if command handled */

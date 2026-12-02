@@ -108,4 +108,6 @@ void sdl2_gl_console_init(struct sdl2_console *scon);
 void sdl2_clipboard_init(void);
 void sdl2_clipboard_update(void);
 
+char* sdl2_clipboard_read(void);
+
 #endif /* SDL2_H */

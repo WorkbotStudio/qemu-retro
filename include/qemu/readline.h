@@ -64,4 +64,6 @@ ReadLineState *readline_init(ReadLinePrintfFunc *printf_func,
                              ReadLineCompletionFunc *completion_finder);
 void readline_free(ReadLineState *rs);
 
+void readline_hook_clipboard(char* (*read)(void));
+
 #endif /* READLINE_H */

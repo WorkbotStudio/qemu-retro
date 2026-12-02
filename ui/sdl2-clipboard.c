@@ -136,3 +136,8 @@ void sdl2_clipboard_init(void)
     sdl2_cbpeer.request = sdl2_clipboard_request;
     qemu_clipboard_peer_register(&sdl2_cbpeer);
 }
+
+char* sdl2_clipboard_read(void)
+{
+    return SDL_GetClipboardText();
+}
