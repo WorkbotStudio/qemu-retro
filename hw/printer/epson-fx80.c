@@ -278,6 +278,11 @@ static const EscCommand fx80_commands[] = {
     {
         CMD_SEQUENCE(0x1B, 0x40),
         .on_command = esc_cmd_reset
+    },
+    {
+        CMD_SEQUENCE(0x1b, 0x49),
+        .num_params = 1,
+        .on_command = esc_cmd_set_lowerctrl_printing
     }
 };
 

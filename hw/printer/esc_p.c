@@ -134,7 +134,37 @@ static void escp_sequence_add(EscpState* esc, uint8_t data)
 // NOTE: The implementation details are based on https://github.com/RealDeuce/epsonfx80/blob/master/docs/fx80_emulator_notes.md
 static void escp_print_character(EscpState* esc, uint8_t data)
 {
-    uint8_t* glyph = &esc->printable_glyphs[(data + (esc->italic ? 128 : 0)) * 12];
+    uint8_t code = data + (esc->italic ? 128 : 0);
+    bool too_low = (code < 32);
+    if(esc->lowercontrol_printing)
+    {
+        too_low = (code == 24);
+        too_low |= (code == 27);
+        too_low |= (code >= 7 || code <= 15);
+        too_low |= (code >= 17 || code <= 20);
+    }
+
+    if(too_low)
+    {
+        return;
+    }
+
+    if(code > 126)
+    {
+        if(esc->uppercontrol_printing)
+        {
+            if(code == 255 || (code < 128 || code > 159))
+            {
+                return;
+            }
+        }
+        else
+        {
+            return;
+        }
+    }
+
+    uint8_t* glyph = &esc->printable_glyphs[code * 12];
 
     bool top = ((glyph[0] >> 7) & 0x01);
 
@@ -454,6 +484,13 @@ void esc_cmd_charset_international(EscpState* esc, EscData params)
 void esc_cmd_set_upperctrl_printing(EscpState* esc, EscData params)
 {
     qemu_printf("%s upper control code printing command called!\n", (params.caller_params[0] == 1) ? "Enable" : "Disable");
+    esc->uppercontrol_printing = (params.caller_params[0] == 1);
+}
+
+void esc_cmd_set_lowerctrl_printing(EscpState* esc, EscData params)
+{
+    qemu_printf("%s lower control code printing command called!\n", (params.caller_params[0] == 1) ? "Enable" : "Disable");
+    esc->lowercontrol_printing = (params.parameters[0] == 1);
 }
 
 void esc_cmd_return(EscpState* esc, EscData params)
@@ -592,4 +629,11 @@ void esc_cmd_reset(EscpState* esc, EscData params)
     paper_init(&esc->paper, 1920, 2376);
 
     esc->pixels_per_newline = 36;
+    esc->condensed = false;
+    esc->italic = false;
+    esc->doublestrike = false;
+    esc->doublewidth = false;
+    esc->pixels_per_character = 24;
+    esc->uppercontrol_printing = false;
+    esc->lowercontrol_printing = false;
 }

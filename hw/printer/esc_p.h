@@ -63,6 +63,8 @@ struct EscpState
     bool italic;
     bool doublestrike;
     bool doublewidth;
+    bool uppercontrol_printing;
+    bool lowercontrol_printing;
 };
 
 struct EscCommand
@@ -123,6 +125,10 @@ void esc_cmd_charset_international(EscpState* esc, EscData params);
 // (BYTE 0), 0 = Disabled
 // (BYTE 0), 1 = Enabled
 void esc_cmd_set_upperctrl_printing(EscpState* esc, EscData params);
+// EXTRA_DATA:
+// (BYTE 0), 0 = Disabled
+// (BYTE 0), 1 = Enabled
+void esc_cmd_set_lowerctrl_printing(EscpState* esc, EscData params);
 void esc_cmd_return(EscpState* esc, EscData params);
 void esc_cmd_newline(EscpState* esc, EscData params);
 // EXTRA_DATA:
