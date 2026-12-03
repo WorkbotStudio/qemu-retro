@@ -28,6 +28,7 @@ IMPROVEMENTS
 | - Clipboard support for the SDL backend (copied from https://github.com/cmspam/winq-emu/pull/5)
 |   NOTE: it was slightly modified to make it work correctly, and to make it optional just like with GTK.
 |   Just like with GTK, you have to add "clipboard=on" to the "-display sdl" parameter for it to work
+| - The runtime QEMU commandline autocomplete now checks if the cursor is inside a set of quotation marks
 
 FIXED BUGS
 =============
@@ -38,6 +39,7 @@ FIXED BUGS
 | - The runtime QEMU commandline registering shift/ctrl/alt+arrow keys as text when the GTK backend is used
 | - The runtime QEMU commandline not registering modifier keys correctly when the SDL backend is used
 |   NOTE: This is still in development, and currently only Ctrl works properly
+| - The runtime QEMU commandline autocomplete printing "unterminated string" when used between quotation marks
 
 DEVICE BIOS/ROM dumps
 =============

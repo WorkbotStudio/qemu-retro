@@ -485,12 +485,44 @@ static int completion_comp(const void *a, const void *b)
 
 static void readline_completion(ReadLineState *rs)
 {
-    int len, i, j, max_width, nb_cols, max_prefix;
+    int cmd_len, len, i, j, max_width, nb_cols, max_prefix;
+    bool in_quote;
     char *cmdline;
 
     rs->nb_completions = 0;
 
-    cmdline = g_strndup(rs->cmd_buf, rs->cmd_buf_index);
+    in_quote = false;
+    for(cmd_len = 0; cmd_len < rs->cmd_buf_index; cmd_len++)
+    {
+        if(rs->cmd_buf[cmd_len] == '\"' && rs->cmd_buf[cmd_len - 1] != '\\')
+        {
+            in_quote = !in_quote;
+        }
+    }
+
+    if(in_quote)
+    {
+        /* The cursor is inside a string, now find the end to keep get_str happy */
+        while(cmd_len < rs->cmd_buf_size)
+        {
+            cmd_len++;
+            if(rs->cmd_buf[cmd_len] == '\"' && rs->cmd_buf[cmd_len - 1] != '\\')
+            {
+                break;
+            }
+        }
+    }
+    else
+    {
+        /* The cursor is JUST after the quoted string, so autocomplete is probably not wanted */
+        if(rs->cmd_buf[cmd_len - 1] != ' ' && rs->cmd_buf[cmd_len - 1] == '\"')
+        {
+            readline_insert_char(rs, ' ');
+            return;
+        }
+    }
+
+    cmdline = g_strndup(rs->cmd_buf, cmd_len);
     rs->completion_finder(rs->opaque, cmdline);
     g_free(cmdline);
 
@@ -505,7 +537,10 @@ static void readline_completion(ReadLineState *rs)
         }
         /* extra space for next argument. XXX: make it more generic */
         if (len > 0 && rs->completions[0][len - 1] != '/') {
-            readline_insert_char(rs, ' ');
+            if(rs->cmd_buf_index == rs->cmd_buf_size || rs->cmd_buf[rs->cmd_buf_size - 1] != '\"')
+            {
+                readline_insert_char(rs, ' ');
+            }
         }
     } else {
         qsort(rs->completions, rs->nb_completions, sizeof(char *),
