@@ -240,5 +240,6 @@ void gd_clipboard_cleanup(GtkDisplayState *gd);
 void gd_update_scale(VirtualConsole *vc, int ww, int wh, int fbw, int fbh);
 
 char* gtk_clipboard_read(void);
+void gtk_clipboard_write(char* text);
 
 #endif /* UI_GTK_H */

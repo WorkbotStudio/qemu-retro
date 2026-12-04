@@ -141,3 +141,8 @@ char* sdl2_clipboard_read(void)
 {
     return SDL_GetClipboardText();
 }
+
+void sdl2_clipboard_write(char* text)
+{
+    SDL_SetClipboardText(text);
+}

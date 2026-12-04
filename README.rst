@@ -24,7 +24,8 @@ IMPROVEMENTS
 =============
 
 | - Modifier key support for the runtime QEMU commandline
-|   NOTE: This is still in development, and currently only Ctrl is supported (though no copy/cut yet)
+|   NOTE: This is still in development, and currently only Ctrl is supported (though no copy/cut yet,
+|   and currently any display backend other than 'gtk' or 'sdl' do not support copy/cut/paste at all)
 | - Clipboard support for the SDL backend (copied from https://github.com/cmspam/winq-emu/pull/5)
 |   NOTE: it was slightly modified to make it work correctly, and to make it optional just like with GTK.
 |   Just like with GTK, you have to add "clipboard=on" to the "-display sdl" parameter for it to work

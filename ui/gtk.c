@@ -3038,7 +3038,7 @@ static void gtk_display_init(DisplayState *ds, DisplayOptions *opts)
         gd_clipboard_init(s);
     }
 
-    readline_hook_clipboard(gtk_clipboard_read);
+    readline_hook_clipboard(gtk_clipboard_read, gtk_clipboard_write);
 
     /* GTK's event polling must happen on the main thread. */
     qemu_main = NULL;

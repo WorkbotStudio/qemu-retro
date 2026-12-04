@@ -261,3 +261,9 @@ char* gtk_clipboard_read(void)
 
     return text;
 }
+
+void gtk_clipboard_write(char* text)
+{
+    GtkClipboard* clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+    gtk_clipboard_set_text(clipboard, text, strlen(text));
+}

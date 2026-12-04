@@ -28,10 +28,12 @@
 #include "qemu/cutils.h"
 
 static char* (*clip_read)(void);
+static void (*clip_write)(char* text);
 
-void readline_hook_clipboard(char* (*read)(void))
+void readline_hook_clipboard(char* (*read)(void), void (*write)(char* text))
 {
     clip_read = read;
+    clip_write = write;
 }
 
 #define IS_NORM 0
@@ -600,16 +602,31 @@ static void readline_clear_screen(ReadLineState *rs)
 
 static void readline_cut_text(ReadLineState* rs)
 {
+    if(!clip_write)
+    {
+        return;
+    }
+    
     printf("This function is not implemented yet!\n");
 }
 
 static void readline_copy_text(ReadLineState* rs)
 {
+    if(!clip_write)
+    {
+        return;
+    }
+
     printf("This function is not implemented yet!\n");
 }
 
 static void readline_paste_text(ReadLineState* rs)
 {
+    if(!clip_read)
+    {
+        return;
+    }
+
     char* text = clip_read();
     if(text != NULL)
     {

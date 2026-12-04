@@ -109,5 +109,6 @@ void sdl2_clipboard_init(void);
 void sdl2_clipboard_update(void);
 
 char* sdl2_clipboard_read(void);
+void sdl2_clipboard_write(char* text);
 
 #endif /* SDL2_H */

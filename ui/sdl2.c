@@ -1023,7 +1023,7 @@ static void sdl2_display_init(DisplayState *ds, DisplayOptions *o)
         sdl2_clipboard_init();
     }
 
-    readline_hook_clipboard(sdl2_clipboard_read);
+    readline_hook_clipboard(sdl2_clipboard_read, sdl2_clipboard_write);
 
     /* SDL's event polling (in dpy_refresh) must happen on the main thread. */
     qemu_main = NULL;
