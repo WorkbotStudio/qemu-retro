@@ -158,3 +158,9 @@ config MAC_PVG_PCI
     bool
     depends on MAC_PVG && PCI
     default y if PCI_DEVICES
+
+# Added by qemu-retro
+config PVGA16
+    bool
+    default y if PCI_DEVICES
+    select VGA

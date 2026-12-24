@@ -660,6 +660,9 @@ _meson_option_parse() {
     --disable-xkbcommon) printf "%s" -Dxkbcommon=disabled ;;
     --enable-zstd) printf "%s" -Dzstd=enabled ;;
     --disable-zstd) printf "%s" -Dzstd=disabled ;;
+    # Added by qemu-retro
+    --enable-broken-devices) printf "%s" -Dbroken_devices=true ;;
+    --disable-broken-devices) printf "%s" -Dbroken_devices=false ;;
     *) return 1 ;;
   esac
 }

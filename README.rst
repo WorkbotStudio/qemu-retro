@@ -2,6 +2,14 @@
 QEMU-RETRO
 ===========
 
+AI USAGE
+=============
+
+| While i do not use AI generated code in this fork, due to the fact that i'm using Google
+| to search for documentation related to the devices this fork implements, the AI overview
+| does more often than not pop up. And yes, i do sometimes check what the AI overview has
+| to say.
+
 FEATURES
 =============
 
@@ -10,15 +18,38 @@ FEATURES
 |   It makes the mouse work under Windows 1.0 without the need to replace mouse.drv
 |   NOTE: Only the Microsoft Bus Mouse has been ported, so no InPort Bus Mouse (yet)
 |
-| - The Epson FX-80 Printer
+| - The Epson FX-80 Printer:
 |   Available under: "-device epson-fx80"
 |   Output directory can be controlled with the environment variable "PRINTER_OUTPUT_DIR"
 |   NOTE: This device is still in development, this means a few things:
 |   1. Limited text printing (Not every mode is supported yet, and what is supported may not be 100% accurate)
 |   2. Console logs (The terminal/log file/console WILL be spammed with debug messages when using this device)
 |   3. Performance (I am aware the performance isn't as good as it could be)
-|   4. File size (Currently the resulting .bmp images is uncompressed, resulting in every image being ~13.1 MB)
+|   4. File size (Currently the resulting .bmp images are uncompressed, resulting in each image being ~13.1 MB)
 |   5. Bugs (The device hasn't been extensively tested yet, so please don't expect 100% accurate results)
+|
+| - The Western Digital Paradise VGA Plus 16 (ported from 86Box's vid_paradise.c implementation):
+|   Available under: "-device paradise-vga16"
+|   Currently broken (only available when running ./configure with the "--enable-broken-devices" flag)
+|   It allows you to install Windows 2.x with 256 color support
+
+BROKEN DEVICES
+=============
+
+| Some devices added by this fork are marked as "Currently broken", this means that while you can load
+| them, they are currently broken to the point of being practically unusable.
+| These devices can only be accessed by running ./configure with the "--enable-broken-devices" flag.
+| There are multiple reasons for these broken devices being included in the first place:
+| 1. It gives people who want to contribute to the fork a starting point in case they just so happen
+| to want to try implementing one of the broken devices.
+| 2. It allows me to move on to working on different parts of the fork
+| (Because as it turns out, seeing the same broken results for weeks on end gets boring after a while)
+| 3. It allows me to avoid using branches (and the potential consequences of messing that up), as
+| i am (relatively speaking) new to git, and thus a little afraid of messing things up.
+| 4. It allows me to more regularly update the fork (keeping it up to date with upstream without fearing
+| that doing so will delete the devices i'm working on)
+| 5. Depending on the context (and if you find software/hardware glitches funny to begin with),
+| watching these devices completely fail can be a little funny.
 
 IMPROVEMENTS
 =============

@@ -3248,6 +3248,9 @@ if host_os == 'windows' and 'cpp' in all_languages
   config_host_data.set('CONFIG_CONVERT_STRING_TO_BSTR', has_convert_string_to_bstr)
 endif
 
+# Added by qemu-retro
+config_host_data.set('CONFIG_BROKEN_DEVICES', get_option('broken_devices'))
+
 ########################
 # Target configuration #
 ########################

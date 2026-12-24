@@ -146,3 +146,6 @@ endif
 system_ss.add(when: 'CONFIG_OMAP', if_true: files('omap_lcdc.c'))
 
 modules += { 'hw-display': hw_display_modules }
+
+# Added by qemu-retro
+system_ss.add(when: 'CONFIG_PVGA16', if_true: files('pvga16.c'))
