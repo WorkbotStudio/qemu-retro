@@ -97,6 +97,7 @@
 
 /* Emulated hardware TOC button */
 #define EXCP_TOC                 32 /* TOC = Transfer of control (NMI) */
+#define EXCP_ASSIST_DELAYED      33 /* Internal, delivered through vector 14 */
 
 const char *hppa_exception_name(int excp);
 
@@ -411,6 +412,8 @@ void hppa_cpu_do_transaction_failed(CPUState *cs, hwaddr physaddr,
 extern const MemoryRegionOps hppa_io_eir_ops;
 extern const VMStateDescription vmstate_hppa_cpu;
 void hppa_cpu_alarm_timer(void *);
+void hppa_set_interval_timer_mhz(uint32_t mhz);
+uint64_t hppa_read_interval_timer(void);
 #endif
 G_NORETURN void hppa_dynamic_excp(CPUHPPAState *env, int excp, uintptr_t ra);
 

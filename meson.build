@@ -2357,6 +2357,16 @@ have_virtfs = get_option('virtfs') \
     .disable_auto_if(not have_tools and not have_system) \
     .allowed()
 
+if host_os == 'linux'
+  fs_9p_host_util = '9p-util-linux.c'
+elif host_os == 'darwin'
+  fs_9p_host_util = '9p-util-darwin.c'
+elif host_os == 'freebsd'
+  fs_9p_host_util = '9p-util-freebsd.c'
+else
+  fs_9p_host_util = ''
+endif
+
 qga_fsfreeze = false
 qga_fstrim = false
 if host_os == 'linux'
@@ -3218,15 +3228,15 @@ endif
 if host_os == 'windows'
   mingw_has_setjmp_longjmp = cc.links('''
     #include <setjmp.h>
+    #include <stddef.h>
     int main(void) {
       /*
-       * These functions are not available in setjmp header, but may be
+       * __mingw_longjmp is not always declared in setjmp header, but may be
        * available at link time, from libmingwex.a.
        */
-      extern int __mingw_setjmp(jmp_buf);
       extern void __attribute__((noreturn)) __mingw_longjmp(jmp_buf, int);
       jmp_buf env;
-      __mingw_setjmp(env);
+      _setjmpex(env, NULL);
       __mingw_longjmp(env, 0);
     }
   ''', name: 'mingw setjmp and longjmp')
@@ -3721,6 +3731,7 @@ if have_system or have_user
     'target/hppa',
     'target/i386',
     'target/i386/kvm',
+    'target/i386/mshv',
     'target/i386/whpx',
     'target/loongarch',
     'target/mips/tcg',
