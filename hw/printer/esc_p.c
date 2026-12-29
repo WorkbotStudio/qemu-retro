@@ -130,11 +130,90 @@ static void escp_sequence_add(EscpState* esc, uint8_t data)
     }
 }
 
-
 // NOTE: The implementation details are based on https://github.com/RealDeuce/epsonfx80/blob/master/docs/fx80_emulator_notes.md
+
+static const int international_remap[][256] = {
+    // USA
+    {
+
+    },
+    // France
+    {
+        [64] = -1,
+        [91] = 5,
+        [92] = 15,
+        [93] = 16,
+        [123] = 30,
+        [124] = 2,
+        [125] = 1,
+        [126] = 22,
+    },
+    // Germany
+    {
+        [64] = 16,
+        [91] = 23,
+        [92] = 24,
+        [93] = 25,
+        [123] = 26,
+        [124] = 27,
+        [125] = 28,
+        [126] = 17,
+    },
+    // UK
+    {
+        [35] = 6,
+    },
+    // Denmark
+    {
+        [91] = 18,
+        [92] = 20,
+        [93] = 13,
+        [123] = 19,
+        [124] = 21,
+        [125] = 14,
+    },
+    // Sweden
+    {
+        [36] = 11,
+        [64] = 29,
+        [91] = 23,
+        [92] = 24,
+        [93] = 13,
+        [94] = 25,
+        [96] = 30,
+        [123] = 26,
+        [124] = 27,
+        [125] = 14,
+        [126] = 28,
+    },
+    // Italy
+    {
+        [91] = 5,
+        [93] = 30,
+        [96] = 2,
+        [123] = -1,
+        [124] = 3,
+        [125] = 1,
+        [126] = 4,
+    },
+    // Spain
+    {
+        [35] = 12,
+        [91] = 7,
+        [92] = 9,
+        [93] = 8,
+        [123] = 22,
+        [124] = 10,
+    },
+    // Japan
+    {
+        [92] = 31,
+    },
+};
+
 static void escp_print_character(EscpState* esc, uint8_t data)
 {
-    uint8_t code = data + (esc->italic ? 128 : 0);
+    uint8_t code = data;
     bool too_low = (code < 32);
     if(esc->lowercontrol_printing)
     {
@@ -163,6 +242,19 @@ static void escp_print_character(EscpState* esc, uint8_t data)
             return;
         }
     }
+
+    int code_remapped = international_remap[esc->international_set][code];
+    if(code_remapped != 0)
+    {
+        // Yeah i know it's a bit hacky, but it's better than flooding the arrays with -1,
+        // as that would make my fingers sad and the file size very depressing.
+        if(code_remapped == -1)
+        {
+            code_remapped = 0;
+        }
+        code = code_remapped;
+    }
+    code += (esc->italic ? 128 : 0);
 
     uint8_t* glyph = &esc->printable_glyphs[code * 12];
 
@@ -479,6 +571,7 @@ void esc_cmd_charset(EscpState* esc, EscData params)
 void esc_cmd_charset_international(EscpState* esc, EscData params)
 {
     qemu_printf("International character set selection command called with choise of (%0x)!\n", params.parameters[0]);
+    esc->international_set = params.parameters[0];
 }
 
 void esc_cmd_set_upperctrl_printing(EscpState* esc, EscData params)

@@ -65,6 +65,7 @@ struct EscpState
     bool doublewidth;
     bool uppercontrol_printing;
     bool lowercontrol_printing;
+    uint8_t international_set;
 };
 
 struct EscCommand
