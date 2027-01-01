@@ -733,7 +733,10 @@ static void vga16_realizefn(DeviceState *dev, Error **errp)
     char* romfile = qemu_find_file(QEMU_FILE_TYPE_BIOS, "optional/vga-plus-16-vgabios.bin");
     if(romfile == NULL)
     {
-        error_setg(errp, "Can't operate without ROM dump (See ADDITIONAL-ROMS-GO-HERE.txt)");
+        error_setg(errp, "Can't operate without ROM dump!\n"
+            "required file(s):\n"
+            "| 'vga-plus-16-vgabios.bin'\n"
+            "(See ADDITIONAL-ROMS-GO-HERE.txt for more information)");
         return;
     }
 
